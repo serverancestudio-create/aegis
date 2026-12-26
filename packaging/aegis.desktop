@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=AEGIS — Bug Bounty Research Platform
+Name[fa]=AEGIS — سکوی پژوهش باگ‌بانتی
+Comment=Authorized bug-bounty research platform (offline, scope-enforced)
+Comment[fa]=سکوی پژوهش مجاز باگ‌بانتی با کنترل Scope و حالت آفلاین
+Exec="@PROJECT_DIR@/.venv/bin/python" "@PROJECT_DIR@/app/main.py" gui
+Icon=@PROJECT_DIR@/vscode-aegis/media/aegis.svg
+Path=@PROJECT_DIR@
+Terminal=false
+Categories=Development;Security;
+StartupWMClass=AEGIS
+

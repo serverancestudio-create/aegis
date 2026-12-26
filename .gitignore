@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+config.local.json
+*.zip
+*.log
+.pytest_cache/
+*.cstbak
+cst-reports/
+aegis-data/

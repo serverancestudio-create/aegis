@@ -1,0 +1,203 @@
+# AEGIS bundled offline semgrep ruleset — precision-first, no network.
+# severity ERROR -> HIGH (families may upgrade further in core.models).
+rules:
+  - id: py-sqli-string
+    languages: [python]
+    severity: ERROR
+    message: "Possible SQL injection (CWE-89): query built by string concatenation/formatting instead of parameterized SQL."
+    metadata: {cwe: "CWE-89", confidence: HIGH}
+    pattern-either:
+      - pattern: $DB.execute($A + $B, ...)
+      - pattern: $DB.execute($A % $B, ...)
+      - pattern: $DB.execute($A.format(...), ...)
+      - pattern: $DB.execute(f"...")
+      - pattern: $DB.executemany(f"...", ...)
+
+  - id: py-cmdi-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "Command injection risk (CWE-78): subprocess invoked with shell=True."
+    metadata: {cwe: "CWE-78", confidence: HIGH}
+    pattern-either:
+      - pattern: subprocess.call(..., shell=True, ...)
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.check_output(..., shell=True, ...)
+      - pattern: subprocess.check_call(..., shell=True, ...)
+
+  - id: py-cmdi-os-system
+    languages: [python]
+    severity: ERROR
+    message: "Command injection risk (CWE-78): os.system() invokes a shell."
+    metadata: {cwe: "CWE-78", confidence: MEDIUM}
+    pattern: os.system(...)
+
+  - id: py-rce-eval
+    languages: [python]
+    severity: ERROR
+    message: "Possible arbitrary code execution (CWE-94): eval()/exec() on data that may be user-controlled."
+    metadata: {cwe: "CWE-94", confidence: MEDIUM}
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: py-deser-pickle
+    languages: [python]
+    severity: ERROR
+    message: "Unsafe deserialization (CWE-502): pickle can execute code during load."
+    metadata: {cwe: "CWE-502", confidence: HIGH}
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+
+  - id: py-deser-yaml-unsafe
+    languages: [python]
+    severity: ERROR
+    message: "Unsafe YAML load (CWE-502): yaml.load without SafeLoader can instantiate arbitrary objects."
+    metadata: {cwe: "CWE-502", confidence: HIGH}
+    pattern: yaml.load($X)
+
+  - id: py-config-flask-debug
+    languages: [python]
+    severity: WARNING
+    message: "Debug mode enabled in production server (CWE-489): Flask debug=True exposes the interactive debugger."
+    metadata: {cwe: "CWE-489", confidence: HIGH}
+    pattern: $APP.run(..., debug=True, ...)
+
+  - id: py-config-tls-verify-off
+    languages: [python]
+    severity: WARNING
+    message: "TLS certificate verification disabled (CWE-295): verify=False enables MITM."
+    metadata: {cwe: "CWE-295", confidence: HIGH}
+    pattern: requests.$F(..., verify=False, ...)
+
+  - id: py-crypto-weak-hash
+    languages: [python]
+    severity: WARNING
+    message: "Weak hash (CWE-327): MD5/SHA1 are not collision-resistant."
+    metadata: {cwe: "CWE-327", confidence: MEDIUM}
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+
+  - id: js-cmdi-child-process
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Command injection risk (CWE-78): child_process .exec/.execSync runs a shell."
+    metadata: {cwe: "CWE-78", confidence: HIGH}
+    pattern-either:
+      - pattern: $CP.exec(`...`)
+      - pattern: $CP.exec($A + $B)
+      - pattern: $CP.execSync(`...`)
+      - pattern: $CP.execSync($A + $B)
+
+  - id: js-rce-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Possible code execution (CWE-94): eval() with non-literal input."
+    metadata: {cwe: "CWE-94", confidence: MEDIUM}
+    pattern: eval(...)
+
+  - id: js-xss-innerhtml
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "Possible DOM XSS (CWE-79): innerHTML assignment with non-literal value."
+    metadata: {cwe: "CWE-79", confidence: MEDIUM}
+    pattern: $EL.innerHTML = $V
+
+  - id: py-ssrf-requests-concat
+    languages: [python]
+    severity: WARNING
+    message: "Possible SSRF (CWE-918): outgoing request URL built from dynamic parts."
+    metadata: {cwe: "CWE-918", confidence: MEDIUM}
+    pattern-either:
+      - pattern: requests.$F($A + $B, ...)
+      - pattern: requests.$F(f"...", ...)
+      - pattern: requests.$F($A.format(...), ...)
+
+  - id: py-open-redirect-user
+    languages: [python]
+    severity: WARNING
+    message: "Possible open redirect (CWE-601): redirect target taken directly from user input."
+    metadata: {cwe: "CWE-601", confidence: MEDIUM}
+    pattern-either:
+      - pattern: redirect(request.args.get(...))
+      - pattern: redirect(request.form.get(...))
+      - pattern: redirect(request.GET.get(...))
+      - pattern: redirect(request.POST.get(...))
+
+  - id: py-jwt-noverify
+    languages: [python]
+    severity: ERROR
+    message: "JWT signature verification disabled (CWE-347)."
+    metadata: {cwe: "CWE-347", confidence: HIGH}
+    pattern-either:
+      - pattern: 'jwt.decode($T, ..., options={"verify_signature": False}, ...)'
+      - pattern: jwt.decode($T, ..., verify=False, ...)
+
+  - id: py-traversal-open-concat
+    languages: [python]
+    severity: WARNING
+    message: "Possible path traversal (CWE-22): open() path built by concatenation."
+    metadata: {cwe: "CWE-22", confidence: MEDIUM}
+    pattern-either:
+      - pattern: open($A + $B, ...)
+      - pattern: open(f"...", ...)
+
+  - id: py-django-debug-true
+    languages: [python]
+    severity: WARNING
+    message: "Django DEBUG=True (CWE-489): verbose error pages leak internals."
+    metadata: {cwe: "CWE-489", confidence: HIGH}
+    pattern: DEBUG = True
+
+  - id: py-deser-marshal
+    languages: [python]
+    severity: ERROR
+    message: "Unsafe deserialization (CWE-502): marshal can crash/execute on hostile input."
+    metadata: {cwe: "CWE-502", confidence: HIGH}
+    pattern-either:
+      - pattern: marshal.loads(...)
+      - pattern: marshal.load(...)
+
+  - id: js-jwt-none
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "JWT with algorithm 'none' (CWE-347): signature verification bypassed."
+    metadata: {cwe: "CWE-347", confidence: HIGH}
+    pattern-regex: "(?i)algorithm\\s*:\\s*[\"']none[\"']"
+
+  - id: secret-hardcoded-assignment
+    languages: [regex]
+    severity: ERROR
+    message: "Possible hardcoded secret (CWE-798): credential-like assignment in source/config."
+    metadata: {cwe: "CWE-798", confidence: LOW}
+    paths:
+      include:
+        - "*.py"
+        - "*.js"
+        - "*.ts"
+        - "*.tsx"
+        - "*.jsx"
+        - "*.json"
+        - "*.yaml"
+        - "*.yml"
+        - "*.sh"
+        - "*.env"
+        - "*.go"
+    pattern-regex: "(?i)[A-Z0-9_]*(password|passwd|secret|api[_-]?key|access[_-]?key|token)[A-Z0-9_]*\\s*[:=]\\s*[\"'][^\"']{8,}[\"']"
+
+  - id: config-secret-env-assignment
+    languages: [regex]
+    severity: ERROR
+    message: "Possible hardcoded secret in environment/Dockerfile/Compose/Terraform config (CWE-798)."
+    metadata: {cwe: "CWE-798", confidence: MEDIUM}
+    paths:
+      include:
+        - "Dockerfile"
+        - "*.dockerfile"
+        - "*.env"
+        - "docker-compose*.yml"
+        - "docker-compose*.yaml"
+        - "*.tf"
+    pattern-regex: "(?i)\\b[A-Z0-9_]*(password|passwd|secret|token|api[_-]?key)[A-Z0-9_]*\\s*[:=]\\s*[^\\s\"']{4,}"

@@ -1,0 +1,51 @@
+{
+  "name": "aegis-security",
+  "displayName": "AEGIS Security — Bug Bounty Assistant",
+  "description": "AEGIS checks from VS Code: one-command scans, status, and a Cline-style sidebar chat (local AI first, online AI fallback). Zero configuration needed when the aegis launcher is installed.",
+  "version": "1.7.1",
+  "publisher": "aegis-local",
+  "license": "MIT",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Security", "Other"],
+  "activationEvents": [
+    "onCommand:aegis.scanFile",
+    "onCommand:aegis.scanWorkspace",
+    "onCommand:aegis.openChat",
+    "onCommand:aegis.doctor",
+    "onView:aegis.chatView"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "aegis", "title": "AEGIS", "icon": "media/aegis.svg" }
+      ]
+    },
+    "views": {
+      "aegis": [
+        { "type": "webview", "id": "aegis.chatView", "name": "دستیار امنیتی AEGIS" }
+      ]
+    },
+    "commands": [
+      { "command": "aegis.scanFile", "title": "AEGIS: بررسی امنیتی فایل فعلی" },
+      { "command": "aegis.scanWorkspace", "title": "AEGIS: بررسی امنیتی کل ورک‌اسپیس" },
+      { "command": "aegis.openChat", "title": "AEGIS: چت دستیار امنیتی" },
+      { "command": "aegis.doctor", "title": "AEGIS: وضعیت ابزارها و مدل‌ها" }
+    ],
+    "configuration": {
+      "title": "AEGIS",
+      "properties": {
+        "aegis.pythonPath": {
+          "type": "string",
+          "default": "python3",
+          "description": "Python executable (used only when the aegis launcher is not found)"
+        },
+        "aegis.projectPath": {
+          "type": "string",
+          "default": "",
+          "description": "مسیر پوشهٔ پروژهٔ aegis (خالی = خودکار: launcher روی PATH یا ~/.local/bin/aegis یا ورک‌اسپیس)"
+        }
+      }
+    }
+  }
+}
